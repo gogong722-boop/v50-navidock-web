@@ -566,7 +566,7 @@ wire();
 if(DEMO){ $("setupCard").classList.add("hidden"); }
 const initial = cfg();
 $("dbInput").value = initial.db; $("keyInput").value = initial.key;
-if(!initial.db || !initial.key){ $("setupCard").classList.remove("hidden"); }
+if(!DEMO && !initial.key){ $("setupCard").classList.remove("hidden"); }
 load();
 setInterval(()=>{ if(!document.hidden && !DEMO) load(); }, 120000);
 </script>
