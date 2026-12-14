@@ -1,0 +1,574 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#05070c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="V50 NaviDock">
+<title>V50 NaviDock · 원격 대시보드</title>
+<style>
+  :root{
+    --bg:#05070c; --bg-top:#0a1320; --card:#101726; --stroke:#192338; --divider:#1a2437;
+    --title:#edf4ff; --text:#dce7f2; --sub:#8b9ab2; --muted:#5b6b84;
+    --mint:#35d6c0; --cyan:#42f5df; --coral:#ef7885; --amber:#e8b65a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    background:linear-gradient(180deg,var(--bg-top),var(--bg) 42%) no-repeat,var(--bg);
+    color:var(--text);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,system-ui,sans-serif;
+    font-size:15px;line-height:1.5;
+    padding:calc(18px + env(safe-area-inset-top)) 16px calc(28px + env(safe-area-inset-bottom));
+    max-width:520px;margin:0 auto;
+  }
+  .pill{
+    display:inline-block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#d8e6f5;
+    padding:7px 13px;border-radius:99px;
+    background:linear-gradient(90deg,#1b2637,#31445c);border:1px solid #4a607c;
+  }
+  h1{font-size:26px;font-weight:800;margin:14px 0 2px;color:var(--title);letter-spacing:-.01em}
+  .sub{font-size:12px;color:var(--sub)}
+  .accent{width:46px;height:3px;border-radius:2px;margin:14px 0 16px;
+    background:linear-gradient(90deg,var(--cyan),#22c58e)}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:20px;padding:16px;margin-top:14px}
+  .card h2{font-size:11px;letter-spacing:.12em;color:var(--sub);font-weight:800;margin:0 0 10px}
+  .hero{background:linear-gradient(160deg,#0f2622,#0d1c24 62%,#101726);border-color:#1f5a50}
+  .row{display:flex;align-items:center;gap:10px}
+  .row.between{justify-content:space-between}
+  .big{font-size:30px;font-weight:800;color:var(--title);letter-spacing:-.02em}
+  .chip{font-size:11px;font-weight:700;padding:4px 9px;border-radius:99px;
+    background:#151e2d;border:1px solid #243246;color:var(--sub);white-space:nowrap}
+  .chip.on{background:#0f2622;border-color:#1f5a50;color:var(--mint)}
+  .chip.warn{background:#2a1218;border-color:var(--coral);color:var(--coral)}
+  .chip.cyan{background:#12342f;border-color:var(--mint);color:var(--cyan)}
+  .bar{height:10px;border-radius:99px;background:#17233a;position:relative;margin:14px 0 8px;overflow:hidden}
+  .bar>i{position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+    background:linear-gradient(90deg,#22c58e,var(--cyan))}
+  .bar>b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--coral);border-radius:2px}
+  .kv{display:grid;grid-template-columns:1fr auto;gap:6px 10px;font-size:13px;margin-top:6px}
+  .kv dt{color:var(--sub)}
+  .kv dd{margin:0;color:var(--text);font-weight:700;text-align:right}
+  button{
+    font:inherit;font-weight:700;color:var(--title);background:#151e2d;border:1px solid #243246;
+    border-radius:12px;padding:11px 14px;cursor:pointer;
+  }
+  button.primary{background:linear-gradient(90deg,#22c58e,var(--cyan));color:#04211c;border:0}
+  button.ghost{background:transparent}
+  button:active{transform:scale(.985)}
+  button:disabled{opacity:.45}
+  .actions{display:flex;gap:8px;margin-top:12px}
+  .actions button{flex:1}
+  input,select{
+    font:inherit;color:var(--title);background:#0d1523;border:1px solid #243246;border-radius:10px;
+    padding:10px 11px;width:100%;
+  }
+  input[type=range]{padding:0;background:transparent;border:0;accent-color:var(--mint)}
+  .field{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--divider)}
+  .field:first-of-type{border-top:0}
+  .field .name{flex:1;font-size:14px;color:var(--title)}
+  .field .name small{display:block;color:var(--muted);font-size:11px;font-weight:400;margin-top:2px}
+  .field .ui{flex:0 0 auto;display:flex;align-items:center;gap:8px}
+  .switch{position:relative;width:46px;height:26px;flex:0 0 auto}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+  .switch i{position:absolute;inset:0;border-radius:99px;background:#1a2436;border:1px solid #243246;transition:.15s}
+  .switch i:after{content:"";position:absolute;width:18px;height:18px;border-radius:50%;background:#6b7c93;top:3px;left:4px;transition:.15s}
+  .switch input:checked + i{background:#123430;border-color:var(--mint)}
+  .switch input:checked + i:after{background:var(--mint);left:22px}
+  .range{width:120px}
+  .rangeval{width:58px;text-align:right;font-size:12px;font-weight:800;color:var(--mint)}
+  .filters{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;-webkit-overflow-scrolling:touch}
+  .filters button{padding:7px 11px;font-size:11.5px;border-radius:99px;white-space:nowrap;color:var(--sub);background:#151e2d}
+  .filters button.on{color:var(--mint);border-color:var(--mint);background:#0f2622}
+  .events{max-height:340px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .event{padding:9px 2px;border-bottom:1px solid var(--divider);font-size:12.5px;color:var(--text)}
+  .event .t{color:var(--muted);font-size:11px}
+  .event.warn{color:var(--amber)}
+  .event.fail{color:var(--coral)}
+  .event .d{color:var(--muted);font-size:11px;margin-top:3px}
+  .note{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+  .hidden{display:none !important}
+  .empty{color:var(--muted);font-size:12.5px;padding:14px 2px}
+  .geo{font-size:12px;color:var(--sub);margin-top:4px}
+  .code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;color:var(--cyan);
+    background:#0d1523;border:1px solid #243246;border-radius:10px;padding:9px 10px;word-break:break-all}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#122033;
+    border:1px solid #2a4a62;color:var(--title);font-size:12.5px;padding:10px 16px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:.2s;z-index:9;max-width:86vw;text-align:center}
+  .toast.show{opacity:1}
+</style>
+</head>
+<body>
+  <span class="pill">V50 NAVIDOCK · 이부장 EDITION</span>
+  <h1>원격 대시보드</h1>
+  <div class="sub" id="headerSub">V50가 마지막으로 연결된 상태를 보여 줍니다.</div>
+  <div class="accent"></div>
+
+  <!-- 처음 한 번: DB 주소 + 비밀키 -->
+  <section class="card hidden" id="setupCard">
+    <h2>처음 한 번만 설정</h2>
+    <p class="note" style="margin:0 0 12px">주소는 이미 채워져 있습니다. <b>V50 앱 → 원격 동기화 → 동기화 비밀키</b>에서 복사한 26자만 붙여넣으면 됩니다.</p>
+    <label class="sub" for="dbInput">Realtime Database 주소</label>
+    <input id="dbInput" inputmode="url" autocomplete="off" placeholder="https://v50-navidock-default-rtdb.asia-southeast1.firebasedatabase.app" style="margin:6px 0 12px">
+    <label class="sub" for="keyInput">동기화 비밀키 (V50 앱 → 동기화 비밀키)</label>
+    <input id="keyInput" autocomplete="off" spellcheck="false" placeholder="26자 비밀키" style="margin:6px 0 12px">
+    <div class="actions">
+      <button class="primary" id="saveSetup">연결</button>
+    </div>
+    <p class="note">이 두 값은 이 브라우저(localStorage)에만 저장됩니다. 페이지 소스에는 키가 들어 있지 않습니다.
+      <button class="ghost" id="clearSetup" style="padding:4px 8px;font-size:11px;margin-top:6px">저장된 값 지우기</button>
+    </p>
+  </section>
+
+  <!-- 상태 -->
+  <section class="card hero" id="statusCard">
+    <div class="row between">
+      <h2 style="margin:0">마지막 상태</h2>
+      <span class="chip" id="ageChip">—</span>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <span class="big" id="battery">—%</span>
+      <span class="chip" id="plugChip">—</span>
+      <span class="chip" id="tempChip">—</span>
+    </div>
+    <div class="bar"><i id="barFill" style="width:0"></i><b id="barMark" style="left:0"></b></div>
+    <div class="sub" id="barCaption">—</div>
+    <dl class="kv">
+      <dt>모드</dt><dd id="mode">—</dd>
+      <dt>마지막 동작</dt><dd id="lastEvent">—</dd>
+    </dl>
+  </section>
+
+  <!-- 주차 위치 -->
+  <section class="card" id="parkCard">
+    <h2>마지막 주차 위치</h2>
+    <div id="parkBody">
+      <div class="empty" id="parkEmpty">위치 기록 없음</div>
+      <div class="hidden" id="parkInfo">
+        <div class="row" style="justify-content:space-between">
+          <span style="font-size:15px;font-weight:800;color:var(--title)" id="parkTitle">K8 주차 위치</span>
+          <span class="chip" id="parkAcc">±0m</span>
+        </div>
+        <div class="geo" id="parkCoords">—</div>
+        <div class="geo" id="parkTime">—</div>
+      </div>
+    </div>
+    <div class="actions hidden" id="parkActions">
+      <button class="primary" id="openNaver">네이버지도에서 열기</button>
+      <button id="copyCoords">좌표 복사</button>
+    </div>
+    <p class="note">위치를 허용하지 않았다면 “위치 기록 없음”으로 표시되고, 배터리·온도·이력·설정은 그대로 동기화됩니다.</p>
+  </section>
+
+  <!-- 원격 설정 -->
+  <section class="card">
+    <h2>원격 설정 <span class="chip cyan" id="settingsVersionChip">v—</span></h2>
+    <div id="settingsBody"></div>
+    <div class="actions">
+      <button class="primary" id="saveSettings">저장</button>
+      <button id="reloadAll">새로고침</button>
+    </div>
+    <p class="note">저장한 설정은 <b>V50가 다음에 충전을 꽂을 때</b> 적용됩니다(주차 중에는 비행기 모드라 받을 수 없습니다).
+      내비 앱·안전운전·음량은 그 연결부터, 무선 스위치류는 다음 해제부터 반영됩니다.</p>
+  </section>
+
+  <!-- 이력 -->
+  <section class="card">
+    <h2>최근 이력 <span class="chip" id="eventCount">0건</span></h2>
+    <div class="filters" id="filters"></div>
+    <div class="events" id="events"><div class="empty">기록 없음</div></div>
+    <div class="actions">
+      <button id="copyEvents">복사</button>
+      <button id="shareEvents">공유</button>
+    </div>
+  </section>
+
+  <p class="note" id="footerNote">
+    V50는 충전 연결·해제 때만 서버에 접속합니다. 주차 중에는 통신하지 않습니다.<br>
+    설정·키 변경은 <button class="ghost" id="editSetup" style="padding:2px 6px;font-size:11px">여기</button>에서.
+  </p>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const DEFAULT_DB = "https://v50-navidock-default-rtdb.asia-southeast1.firebasedatabase.app";
+const KEY_DB = "v50navidock.db";
+const KEY_KEY = "v50navidock.key";
+const KEY_CACHE = "v50navidock.cache";
+const KEY_FILTER = "v50navidock.filter";
+const DEMO = new URLSearchParams(location.search).has("demo");
+
+const CAT_LABEL = {CONNECT:"연결",DISCONNECT:"해제",TEMP:"온도",CABLE:"케이블",CHARGE:"충전",SYNC:"동기화",PERMISSION:"권한",ERROR:"오류"};
+const NAV_APPS = [
+  {v:"com.nhn.android.nmap", t:"네이버 지도"},
+  {v:"net.daum.android.map", t:"카카오맵"},
+  {v:"com.skt.tmap.ku", t:"티맵(일반 실행)"}
+];
+const FIELDS = [
+  {k:"masterEnabled", t:"메인 스위치", s:"자동화 전체 ON/OFF", type:"bool"},
+  {k:"automationEnabled", t:"자동화 기능 켜기", s:"메인 스위치와 둘 다 켜야 동작", type:"bool"},
+  {k:"navApp", t:"실행할 내비 앱", type:"select"},
+  {k:"safeDrive", t:"안전운전 모드로 바로 켜기", s:"티맵은 지원하지 않습니다", type:"bool"},
+  {k:"navVolume", t:"내비 음량", s:"0 = 제어 안 함", type:"range", min:0, max:15, step:1, unit:"단계"},
+  {k:"shutdownLevel", t:"전원 끄기 기준 배터리", s:"0 = 끄지 않음", type:"range", min:0, max:95, step:5, unit:"% 이하"},
+  {k:"waitSeconds", t:"충전 해제 대기", s:"설정한 시간 뒤 비행기 모드", type:"range", min:5, max:300, step:5, unit:"초"},
+  {k:"closeApps", t:"충전 해제 시 앱 정리", type:"bool"},
+  {k:"controlWireless", t:"해제 시 블루투스·Wi-Fi 끄기", s:"끈 뒤 비행기 모드", type:"bool"},
+  {k:"wirelessOffOnConnect", t:"연결 시 Wi-Fi·블루투스 끄기", s:"기본 꺼짐(연결 속도)", type:"bool"},
+  {k:"tempDriveOn", t:"주행 중 온도 보호", type:"bool"},
+  {k:"tempDriveLimit", t:"주행 중 기준 온도", type:"range", min:40, max:65, step:1, unit:"°C"},
+  {k:"tempDriveShutdown", t:"주행 중 기준 초과 시 전원 종료", s:"기본은 경고만", type:"bool"},
+  {k:"tempIdleOn", t:"대기 중 온도 보호", type:"bool"},
+  {k:"tempIdleLimit", t:"대기 중 기준 온도", type:"range", min:40, max:65, step:1, unit:"°C"},
+  {k:"tempGuardAlwaysOn", t:"메인 스위치와 별개로 온도 감시", s:"자동화를 꺼도 경고는 계속", type:"bool"},
+  {k:"chargeDropWarn", t:"충전 중 잔량 감소 경고", type:"bool"}
+];
+
+const DEMO_DATA = {
+  state:{
+    at:"2026-12-15T07:38:12+0900", ts:1765790292000, kind:"disconnect",
+    battery:63, temp:31.4, plugged:false, mode:"절전 대기", limit:40,
+    last:"충전 해제 · 배터리 63% · 절전 대기",
+    gps:{lat:37.56650,lng:126.97800,acc:12,at:"12-15 07:38"},
+    app:"1.1.0", device:"LG V50",
+    settings:{masterEnabled:true,automationEnabled:true,navApp:"com.nhn.android.nmap",safeDrive:true,
+      navVolume:10,shutdownLevel:40,waitSeconds:5,closeApps:true,controlWireless:true,wirelessOffOnConnect:false,
+      tempDriveOn:true,tempDriveLimit:55,tempDriveShutdown:false,tempIdleOn:true,tempIdleLimit:55,
+      tempGuardAlwaysOn:true,chargeDropWarn:true}
+  },
+  settings:{settingsVersion:3, source:"web", serverTs:1765790000000},
+  events:{
+    e1:{t:1765790292000,c:"DISCONNECT",m:"충전 해제 · 배터리 63% · 절전 대기",r:"OK",b:63,tmp:31.4},
+    e2:{t:1765790280000,c:"DISCONNECT",m:"원격 설정 적용 (v3) · 다음 단계부터 반영",r:"OK"},
+    e3:{t:1765790276000,c:"CONNECT",m:"충전 연결 · 네이버 지도",r:"OK",nw:2400,b:64,tmp:31.1,st:[{n:"비행기 모드 해제",ok:true},{n:"네이버 지도 안전운전 모드 실행",ok:true}]},
+    e4:{t:1765780000000,c:"CHARGE",m:"충전 속도가 소비보다 느림 (케이블·시거잭·고온 영향 가능) · 배터리 61%",r:"WARN",b:61},
+    e5:{t:1765779000000,c:"CABLE",m:"케이블 접촉 불량 의심 · 30초 내 재연결 3회 · 10분 일시정지 · 해제 대기 60초",r:"WARN"},
+    e6:{t:1765770000000,c:"TEMP",m:"온도 경고 · 주행 중 50.2°C · 기준 55°C (경고만)",r:"WARN",tmp:50.2},
+    e7:{t:1765760000000,c:"CONNECT",m:"충전 연결 · 네이버 지도",r:"OK",nw:900,b:58,tmp:29.8,st:[{n:"비행기 모드 이미 꺼짐",ok:true},{n:"음영지역 조기 실행",ok:false}]},
+    e8:{t:1765750000000,c:"PERMISSION",m:"앱 업데이트(1.1.0) · 접근성 서비스 확인 예약",r:"OK"}
+  }
+};
+
+let cache = null;        // {payload, at}
+let baselineSettings = null;   // 화면을 채운 기준값 — 바꾼 항목만 서버로 보냅니다
+let currentFilter = localStorage.getItem(KEY_FILTER) || "ALL";
+
+/* ── 유틸 ───────────────────────────────────────────── */
+const $ = id => document.getElementById(id);
+function toast(msg){ const t=$("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+function pad(n){ return n<10?"0"+n:""+n; }
+function fmtTime(ms){ const d=new Date(ms); return `${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`; }
+function ago(ms){
+  const diff = Date.now()-ms; if(!isFinite(diff)) return "—";
+  const m = Math.round(diff/60000);
+  if(m<1) return "방금 전";
+  if(m<60) return `${m}분 전`;
+  const h=Math.floor(m/60), rm=m%60;
+  if(h<24) return `${h}시간 ${rm}분 전`;
+  return `${Math.floor(h/24)}일 전`;
+}
+function naverWeb(lat,lng){ return `https://map.naver.com/p?c=${lng.toFixed(6)},${lat.toFixed(6)},17,0,0,0,dh`; }
+function naverApp(lat,lng,name){ return `nmap://place?lat=${lat.toFixed(6)}&lng=${lng.toFixed(6)}&name=${encodeURIComponent(name||"주차 위치")}`; }
+function normalizeDb(raw){
+  let s=(raw||"").trim(); if(!s) return null;
+  if(!/^https?:\/\//.test(s)) s="https://"+s;
+  s=s.replace(/\/+$/,"");
+  const cut=s.indexOf("/sync/"); if(cut>0) s=s.slice(0,cut);
+  if(s.endsWith("/sync")) s=s.slice(0,-5);
+  const host=s.replace(/^https?:\/\//,"").split("/")[0];
+  if(!host || !host.includes(".")) return null;
+  return "https://"+s.replace(/^https?:\/\//,"");
+}
+const cfg = () => ({db: localStorage.getItem(KEY_DB)||DEFAULT_DB, key: localStorage.getItem(KEY_KEY)||""});
+
+/* ── 설정 UI ────────────────────────────────────────── */
+function buildSettings(values){
+  const box = $("settingsBody");
+  box.innerHTML = "";
+  for(const f of FIELDS){
+    const wrap = document.createElement("div");
+    wrap.className = "field";
+    const name = document.createElement("div");
+    name.className = "name";
+    name.innerHTML = esc(f.t) + (f.s?`<small>${esc(f.s)}</small>`:"");
+    const ui = document.createElement("div");
+    ui.className = "ui";
+    const val = values?.[f.k];
+
+    if(f.type==="bool"){
+      const sw = document.createElement("label");
+      sw.className="switch";
+      const input=document.createElement("input");
+      input.type="checkbox"; input.dataset.k=f.k;
+      input.checked = val===undefined ? false : !!val;
+      const i=document.createElement("i");
+      sw.appendChild(input); sw.appendChild(i); ui.appendChild(sw);
+    } else if(f.type==="select"){
+      const sel=document.createElement("select");
+      sel.dataset.k=f.k; sel.style.minWidth="132px";
+      for(const a of NAV_APPS){
+        const o=document.createElement("option"); o.value=a.v; o.textContent=a.t;
+        if(val===a.v) o.selected=true; sel.appendChild(o);
+      }
+      ui.appendChild(sel);
+    } else {
+      const r=document.createElement("input");
+      r.type="range"; r.className="range"; r.dataset.k=f.k;
+      r.min=f.min; r.max=f.max; r.step=f.step;
+      r.value = (val===undefined? f.min : val);
+      const out=document.createElement("span");
+      out.className="rangeval"; out.dataset.out=f.k;
+      out.textContent = `${r.value}${f.unit||""}`;
+      r.addEventListener("input",()=>{ out.textContent=`${r.value}${f.unit||""}`; });
+      ui.appendChild(r); ui.appendChild(out);
+    }
+    wrap.appendChild(name); wrap.appendChild(ui);
+    box.appendChild(wrap);
+  }
+}
+
+/** 기준값과 달라진 항목만 골라냅니다(V50 설정을 모르는 항목으로 덮어쓰지 않게). */
+function changedSettings(){
+  const values = collectSettings();
+  const out = {};
+  for (const k of Object.keys(values)){
+    if (!baselineSettings || baselineSettings[k] === undefined) {
+      // 기준값이 없는 항목은 사용자가 폼에서 명시적으로 만졌을 때만 보냅니다.
+      continue;
+    }
+    if (JSON.stringify(values[k]) !== JSON.stringify(baselineSettings[k])) out[k] = values[k];
+  }
+  return out;
+}
+
+function collectSettings(){
+  const values = {};
+  for(const f of FIELDS){
+    const el = $("settingsBody").querySelector(`[data-k="${f.k}"]`);
+    if(!el) continue;
+    if(f.type==="bool") values[f.k]=el.checked;
+    else if(f.type==="select") values[f.k]=el.value;
+    else values[f.k]=Number(el.value);
+  }
+  return values;
+}
+
+/* ── 렌더 ───────────────────────────────────────────── */
+function render(payload, cachedAt){
+  const state = payload?.state || {};
+  const settingsNode = payload?.settings || {};
+  const events = payload?.events || {};
+
+  const ts = state.ts || cachedAt || Date.now();
+  $("headerSub").textContent = cachedAt && !payload?.state
+    ? `저장된 값 · ${fmtTime(cachedAt)} 기준`
+    : (state.kind ? `마지막 연결 ${ago(ts)}` : "V50가 마지막으로 연결된 상태를 보여 줍니다.");
+  $("ageChip").textContent = state.ts ? ago(state.ts) : "—";
+
+  const battery = Number(state.battery);
+  $("battery").textContent = isFinite(battery) && battery>=0 ? battery+"%" : "확인 불가";
+  $("plugChip").textContent = state.plugged ? "충전 중" : "충전 해제";
+  $("plugChip").className = "chip " + (state.plugged ? "on" : "");
+  const temp = Number(state.temp);
+  $("tempChip").textContent = isFinite(temp) && temp>0 ? temp.toFixed(1)+"°C" : "온도 —";
+  const limit = Number(state.limit)||0;
+  const heated = isFinite(temp) && limit>0 && temp >= limit-5;
+  $("tempChip").className = "chip " + (heated ? "warn" : "");
+  $("barFill").style.width = (isFinite(battery)&&battery>0? Math.min(100,battery):0)+"%";
+  $("barMark").style.left = limit>0 ? limit+"%" : "-10px";
+  $("barCaption").textContent = limit>0
+    ? `현재 ${battery>=0?battery+"%":"—"} · ${isFinite(temp)&&temp>0?temp.toFixed(1)+"°C":"온도 —"} · ${limit}% 이하 시 전원 종료`
+    : `현재 ${battery>=0?battery+"%":"—"} · 전원 종료 안 함`;
+  $("mode").textContent = state.mode || "—";
+  $("lastEvent").textContent = state.last || "—";
+
+  // 주차 위치
+  const gps = state.gps;
+  if(gps && isFinite(gps.lat) && isFinite(gps.lng)){
+    $("parkEmpty").classList.add("hidden");
+    $("parkInfo").classList.remove("hidden");
+    $("parkActions").classList.remove("hidden");
+    $("parkAcc").textContent = gps.acc? `±${Math.round(gps.acc)}m` : "정확도 —";
+    $("parkCoords").textContent = `${Number(gps.lat).toFixed(5)}, ${Number(gps.lng).toFixed(5)}`;
+    $("parkTime").textContent = gps.at ? `${gps.at} 기록` : "";
+    $("openNaver").onclick = ()=> window.open(naverWeb(Number(gps.lat),Number(gps.lng)), "_blank", "noopener");
+    $("copyCoords").onclick = async ()=>{
+      try{ await navigator.clipboard.writeText(`${Number(gps.lat).toFixed(5)}, ${Number(gps.lng).toFixed(5)}`); toast("좌표를 복사했습니다"); }
+      catch(_){ toast("복사할 수 없습니다"); }
+    };
+  } else {
+    $("parkEmpty").classList.remove("hidden");
+    $("parkInfo").classList.add("hidden");
+    $("parkActions").classList.add("hidden");
+  }
+
+  // 설정 (원격에서 저장한 값이 있으면 그것을, 없으면 V50 현재값 스냅숏을 보여 줍니다)
+  const version = Number(settingsNode.settingsVersion);
+  $("settingsVersionChip").textContent = isFinite(version) && version>=0 ? "v"+version : "v—";
+  const pending = (settingsNode.values && Object.keys(settingsNode.values).length) ? settingsNode.values : null;
+  baselineSettings = pending || state.settings || {};
+  buildSettings(baselineSettings);
+
+  // 이력
+  const list = Object.entries(events).map(([id,e])=>({
+    id, t:Number(e.t)||0, c:e.c||"ERROR", m:e.m||"", r:e.r||"OK", nw:e.nw, b:e.b, tmp:e.tmp, st:e.st||[]
+  })).sort((a,b)=>b.t-a.t);
+  renderFilters();
+  renderEvents(list);
+  window.__events = list;
+
+  // 오프라인 안내
+  $("footerNote").style.color = (cachedAt && !state.ts) ? "var(--amber)" : "var(--muted)";
+}
+
+function matchFilter(e, f){
+  if(f==="ALL") return true;
+  if(f==="PROBLEM") return e.r!=="OK";
+  if(f==="CONNECT") return e.c==="CONNECT";
+  if(f==="DTP") return ["DISCONNECT","TEMP","PERMISSION"].includes(e.c);
+  return true;
+}
+
+function renderFilters(){
+  const defs=[["ALL","전체"],["PROBLEM","실패·경고만"],["CONNECT","연결"],["DTP","해제·온도·권한"]];
+  const box=$("filters"); box.innerHTML="";
+  for(const [k,t] of defs){
+    const b=document.createElement("button");
+    b.textContent=t; b.className = currentFilter===k? "on":"";
+    b.onclick=()=>{ currentFilter=k; localStorage.setItem(KEY_FILTER,k); renderEvents(window.__events||[]); renderFilters(); };
+    box.appendChild(b);
+  }
+}
+
+function renderEvents(list){
+  const box=$("events");
+  const shown=list.filter(e=>matchFilter(e,currentFilter));
+  $("eventCount").textContent = `보기 ${shown.length} / 전체 ${list.length}건`;
+  if(!shown.length){ box.innerHTML='<div class="empty">기록 없음</div>'; return; }
+  box.innerHTML = shown.map(e=>{
+    const cls = e.r==="FAIL" ? "fail" : e.r==="WARN" ? "warn" : "";
+    const mark = e.r==="FAIL" ? "✕" : e.r==="WARN" ? "!" : "✓";
+    const details=[];
+    (e.st||[]).forEach(s=> details.push(`${s.ok?"✓":"✕"} ${s.n}`));
+    if(e.nw!=null) details.push(`네트워크 ${(e.nw/1000).toFixed(1)}초`);
+    if(e.b>=0) details.push(`배터리 ${e.b}%`);
+    if(e.tmp>0) details.push(`${Number(e.tmp).toFixed(1)}°C`);
+    return `<div class="event ${cls}">
+      <span class="t">${fmtTime(e.t)}</span> ${mark} <b>${esc(CAT_LABEL[e.c]||e.c)}</b> · ${esc(e.m)}
+      ${details.length?`<div class="d">${esc(details.join("  "))}</div>`:""}
+    </div>`;
+  }).join("");
+}
+
+/* ── 서버 통신 ──────────────────────────────────────── */
+function subtreeUrl(db,key){ return `${db}/sync/${key}.json`; }
+
+async function load(){
+  if(DEMO){ render(DEMO_DATA, Date.now()); return; }
+  const {db,key}=cfg();
+  if(!key){ $("setupCard").classList.remove("hidden"); return; }
+  try{
+    const res = await fetch(subtreeUrl(db,key)+"?ts="+Date.now(), {cache:"no-store"});
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const payload = await res.json();
+    if(!payload) throw new Error("데이터 없음");
+    cache = {payload, at: Date.now()};
+    localStorage.setItem(KEY_CACHE, JSON.stringify(cache));
+    render(payload, null);
+  }catch(err){
+    const saved = cache || (()=>{ try{ return JSON.parse(localStorage.getItem(KEY_CACHE)||"null"); }catch(_){ return null; } })();
+    if(saved){
+      render(saved.payload, saved.at);
+      $("headerSub").textContent = `저장된 값 · ${fmtTime(saved.at)} 기준`;
+      $("headerSub").style.color = "var(--amber)";
+      toast("연결 실패 · 저장된 값("+fmtTime(saved.at)+") 표시");
+    }else{
+      render(null, null);
+      toast("불러오지 못했습니다: "+err.message);
+    }
+  }
+}
+
+async function saveSettings(){
+  if(DEMO){ toast("미리보기(데모) 모드에서는 저장하지 않습니다"); return; }
+  const {db,key}=cfg();
+  if(!db||!key){ toast("먼저 DB 주소와 비밀키를 넣어 주세요"); return; }
+  const values = changedSettings();
+  if (!Object.keys(values).length){ toast("바꾼 항목이 없습니다"); return; }
+  const prev = Number(cache?.payload?.settings?.settingsVersion);
+  const version = (isFinite(prev)&&prev>=0? prev : 0) + 1;
+  const body = {values, settingsVersion: version, source:"web", serverTs:{".sv":"timestamp"}};
+  const btn=$("saveSettings"); btn.disabled=true; btn.textContent="저장 중...";
+  try{
+    const res = await fetch(`${db}/sync/${key}/settings.json`,{
+      method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)
+    });
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    toast(`저장했습니다 (v${version}) · V50 다음 연결 때 적용`);
+    await load();
+  }catch(err){
+    toast("저장 실패: "+err.message);
+  }finally{
+    btn.disabled=false; btn.textContent="저장";
+  }
+}
+
+/* ── 이벤트 초기화 ──────────────────────────────────── */
+function eventsText(){
+  const list=(window.__events||[]).filter(e=>matchFilter(e,currentFilter));
+  if(!list.length) return "";
+  return list.map(e=>{
+    const mark = e.r==="FAIL" ? "✕" : e.r==="WARN" ? "!" : "✓";
+    return `${mark} ${fmtTime(e.t)} · ${CAT_LABEL[e.c]||e.c} · ${e.m}`;
+  }).join("\n");
+}
+
+function wire(){
+  $("saveSetup").onclick = async ()=>{
+    const db = normalizeDb($("dbInput").value);
+    const key = $("keyInput").value.trim();
+    if(!db){ toast("DB 주소 형식을 확인해 주세요"); return; }
+    if(key.length!==26){ toast("비밀키는 26자입니다 (V50 앱에서 복사)"); return; }
+    localStorage.setItem(KEY_DB, db);
+    localStorage.setItem(KEY_KEY, key);
+    $("setupCard").classList.add("hidden");
+    await load();
+  };
+  $("clearSetup").onclick = ()=>{ localStorage.removeItem(KEY_DB); localStorage.removeItem(KEY_KEY); localStorage.removeItem(KEY_CACHE); toast("저장된 값을 지웠습니다"); $("setupCard").classList.remove("hidden"); };
+  $("editSetup").onclick = ()=>{
+    const c=cfg();
+    $("dbInput").value=c.db; $("keyInput").value=c.key;
+    $("setupCard").classList.remove("hidden");
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+  $("saveSettings").onclick = saveSettings;
+  $("reloadAll").onclick = load;
+  $("copyEvents").onclick = async ()=>{
+    const text=eventsText(); if(!text){ toast("복사할 이력이 없습니다"); return; }
+    try{ await navigator.clipboard.writeText(text); toast("이력을 복사했습니다"); }catch(_){ toast("복사할 수 없습니다"); }
+  };
+  $("shareEvents").onclick = async ()=>{
+    const text=eventsText(); if(!text){ toast("공유할 이력이 없습니다"); return; }
+    if(navigator.share){
+      try{ await navigator.share({title:"V50 NaviDock 이력", text}); }catch(_){}
+    }else{
+      try{ await navigator.clipboard.writeText(text); toast("공유를 지원하지 않아 복사했습니다"); }catch(_){ toast("공유할 수 없습니다"); }
+    }
+  };
+}
+
+wire();
+if(DEMO){ $("setupCard").classList.add("hidden"); }
+const initial = cfg();
+$("dbInput").value = initial.db; $("keyInput").value = initial.key;
+if(!initial.db || !initial.key){ $("setupCard").classList.remove("hidden"); }
+load();
+setInterval(()=>{ if(!document.hidden && !DEMO) load(); }, 120000);
+</script>
+</body>
+</html>
