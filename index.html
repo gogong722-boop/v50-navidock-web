@@ -172,7 +172,8 @@
       <button id="reloadAll">새로고침</button>
     </div>
     <p class="note">저장한 설정은 <b>V50가 다음에 충전을 꽂을 때</b> 적용됩니다(주차 중에는 비행기 모드라 받을 수 없습니다).
-      내비 앱·안전운전·음량은 그 연결부터, 무선 스위치류는 다음 해제부터 반영됩니다.</p>
+      v1.2.0부터는 연결 직후 <b>내비 앱을 띄우기 전에</b> 먼저 받아 반영하므로, 바꾼 음량·내비 앱이 그 연결부터 바로 쓰입니다.
+      무선 스위치류는 다음 해제부터 반영됩니다.</p>
   </section>
 
   <!-- 이력 -->
@@ -219,9 +220,14 @@ const FIELDS = [
   {k:"closeApps", t:"충전 해제 시 앱 정리", type:"bool"},
   {k:"controlWireless", t:"해제 시 블루투스·Wi-Fi 끄기", s:"끈 뒤 비행기 모드", type:"bool"},
   {k:"wirelessOffOnConnect", t:"연결 시 Wi-Fi·블루투스 끄기", s:"기본 꺼짐(연결 속도)", type:"bool"},
+  {k:"touchLockOn", t:"자동 조작 중 터치 잠금", s:"오작동 방지 · 수행 중 반투명 막 + 중지 버튼", type:"bool"},
   {k:"tempDriveOn", t:"주행 중 온도 보호", type:"bool"},
   {k:"tempDriveLimit", t:"주행 중 기준 온도", type:"range", min:40, max:65, step:1, unit:"°C"},
   {k:"tempDriveShutdown", t:"주행 중 기준 초과 시 전원 종료", s:"기본은 경고만", type:"bool"},
+  {k:"tempDimOn", t:"과열 시 화면 어둡게 (OLED)", s:"검은 반투명 막 · 밝기 설정은 건드리지 않음", type:"bool"},
+  {k:"tempDimPercent", t:"어둡기 농도", s:"10% ~ 85% · 5% 단위", type:"range", min:10, max:85, step:5, unit:"%"},
+  {k:"tempVolUpOn", t:"과열 시 안내 음량 올리기", s:"열이 내리면 원래 음량으로", type:"bool"},
+  {k:"tempVolLevel", t:"과열 시 안내 음량", s:"1 ~ 15 · 1단위 (기기 최대보다 같거나 작게)", type:"range", min:1, max:15, step:1, unit:"단계"},
   {k:"tempIdleOn", t:"대기 중 온도 보호", type:"bool"},
   {k:"tempIdleLimit", t:"대기 중 기준 온도", type:"range", min:40, max:65, step:1, unit:"°C"},
   {k:"tempGuardAlwaysOn", t:"메인 스위치와 별개로 온도 감시", s:"자동화를 꺼도 경고는 계속", type:"bool"},
@@ -234,11 +240,12 @@ const DEMO_DATA = {
     battery:63, temp:31.4, plugged:false, mode:"절전 대기", limit:40,
     last:"충전 해제 · 배터리 63% · 절전 대기",
     gps:{lat:37.56650,lng:126.97800,acc:12,at:"12-15 07:38"},
-    app:"1.1.0", device:"LG V50",
+    app:"1.2.0", device:"LG V50",
     settings:{masterEnabled:true,automationEnabled:true,navApp:"com.nhn.android.nmap",safeDrive:true,
       navVolume:10,shutdownLevel:40,waitSeconds:5,closeApps:true,controlWireless:true,wirelessOffOnConnect:false,
       tempDriveOn:true,tempDriveLimit:55,tempDriveShutdown:false,tempIdleOn:true,tempIdleLimit:55,
-      tempGuardAlwaysOn:true,chargeDropWarn:true}
+      tempGuardAlwaysOn:true,chargeDropWarn:true,
+      tempDimOn:true,tempDimPercent:60,tempVolUpOn:true,tempVolLevel:13,touchLockOn:true}
   },
   settings:{settingsVersion:3, source:"web", serverTs:1765790000000},
   events:{
