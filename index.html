@@ -324,6 +324,7 @@ function buildSettings(values){
         const o=document.createElement("option"); o.value=a.v; o.textContent=a.t;
         if(val===a.v) o.selected=true; sel.appendChild(o);
       }
+      sel.addEventListener("change", syncNavDependentRows);
       ui.appendChild(sel);
     } else {
       const r=document.createElement("input");
@@ -336,8 +337,28 @@ function buildSettings(values){
       r.addEventListener("input",()=>{ out.textContent=`${r.value}${f.unit||""}`; });
       ui.appendChild(r); ui.appendChild(out);
     }
+    wrap.dataset.row=f.k;
     wrap.appendChild(name); wrap.appendChild(ui);
     box.appendChild(wrap);
+  }
+  syncNavDependentRows();
+}
+
+function syncNavDependentRows(){
+  const sel = $("settingsBody").querySelector('[data-k="navApp"]');
+  if(!sel) return;
+  const isTmap = sel.value === "com.skt.tmap.ku";
+  const safeRow = $("settingsBody").querySelector('[data-row="safeDrive"]');
+  const safeIn = $("settingsBody").querySelector('[data-k="safeDrive"]');
+  if(safeRow && safeIn){
+    safeIn.disabled = isTmap;
+    safeRow.style.opacity = isTmap ? "0.45" : "1";
+  }
+  const tmapRow = $("settingsBody").querySelector('[data-row="tmapCloseAdOn"]');
+  const tmapIn = $("settingsBody").querySelector('[data-k="tmapCloseAdOn"]');
+  if(tmapRow && tmapIn){
+    tmapIn.disabled = !isTmap;
+    tmapRow.style.opacity = isTmap ? "1" : "0.45";
   }
 }
 
