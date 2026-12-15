@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>네이버앱으로 열기</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="네이버앱으로 열기">
+<meta property="og:description" content="누르면 네이버앱 인앱 브라우저로 바로 열립니다.">
+<meta property="og:url" content="https://gogong722-boop.github.io/v50-navidock-web/naver.html">
+<meta property="og:image" content="https://gogong722-boop.github.io/v50-navidock-web/naver-og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="네이버앱으로 열기">
+<meta name="twitter:description" content="누르면 네이버앱 인앱 브라우저로 바로 열립니다.">
+<meta name="twitter:image" content="https://gogong722-boop.github.io/v50-navidock-web/naver-og.png">
+<meta name="theme-color" content="#03c75a">
+<style>
+  :root{
+    --green:#03c75a; --green-dark:#02a94c; --green-soft:#e8faf0;
+    --ink:#0f1b14; --sub:#5c7066; --line:#e3ece7; --bg:#f5f8f6;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    min-height:100dvh;
+    display:flex;align-items:center;justify-content:center;
+    padding:calc(24px + env(safe-area-inset-top)) 18px calc(24px + env(safe-area-inset-bottom));
+    background:radial-gradient(120% 80% at 50% 0%, #eafaf1 0%, var(--bg) 55%, #eef3f0 100%);
+    color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR",-apple-system,BlinkMacSystemFont,system-ui,"Malgun Gothic",sans-serif;
+    font-size:16px;line-height:1.55;
+    -webkit-text-size-adjust:100%;
+  }
+  .card{
+    width:100%;max-width:420px;background:#fff;border:1px solid var(--line);border-radius:22px;
+    padding:30px 24px 24px;text-align:center;
+    box-shadow:0 18px 40px -24px rgba(9,45,26,.28),0 2px 6px rgba(9,45,26,.04);
+  }
+  .mark{
+    width:56px;height:56px;margin:0 auto 16px;border-radius:16px;
+    background:var(--green-soft);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .mark svg{width:28px;height:28px;display:block}
+  h1{margin:0 0 8px;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.02em}
+  .lead{margin:0 0 22px;font-size:14.5px;color:var(--sub);word-break:keep-all}
+  .btn-main{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    width:100%;min-height:62px;border:0;border-radius:16px;
+    background:var(--green);color:#fff;
+    font-family:inherit;font-size:18px;font-weight:800;letter-spacing:-.01em;
+    cursor:pointer;text-decoration:none;
+    box-shadow:0 10px 22px -12px rgba(3,199,90,.9);
+    transition:transform .12s ease, background-color .12s ease;
+  }
+  .btn-main:active{transform:scale(.985);background:var(--green-dark)}
+  .btn-main svg{width:20px;height:20px;flex:0 0 auto}
+  .hint{margin:14px 0 0;font-size:13px;color:var(--sub)}
+  .hint a,.link{color:var(--green-dark);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+  .panel{
+    margin:18px 0 0;padding:16px;border-radius:14px;background:#f7faf8;border:1px solid var(--line);
+    text-align:left;
+  }
+  .panel p{margin:0 0 12px;font-size:13.5px;color:var(--sub);word-break:keep-all}
+  .panel p:last-child{margin-bottom:0}
+  .btn-sub{
+    display:flex;align-items:center;justify-content:center;
+    width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);
+    background:#fff;color:var(--ink);font-family:inherit;font-size:14.5px;font-weight:700;
+    text-decoration:none;cursor:pointer;
+  }
+  .btn-sub + .btn-sub{margin-top:9px}
+  .btn-sub.primary{background:var(--green);border-color:var(--green);color:#fff}
+  .dest{
+    margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);
+    font-size:12px;color:#8b9c93;word-break:break-all;
+  }
+  .dest strong{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:#6b7d74}
+  .warn{
+    margin:14px 0 0;padding:11px 13px;border-radius:11px;
+    background:#fff5e8;border:1px solid #ffe2bd;color:#8a5a12;
+    font-size:12.5px;text-align:left
+  }
+  [hidden]{display:none !important}
+  /* PC 환경: 네이버앱 버튼 숨김 */
+  body.is-pc #mainBtn,body.is-pc #hint{display:none}
+  /* iOS: 안내 패널 열리면 버튼 유지 */
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="mark" aria-hidden="true">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#03c75a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect>
+      <path d="M10.5 18.5h3"></path>
+    </svg>
+  </div>
+  <h1>네이버앱으로 열기</h1>
+  <p class="lead" id="lead">아래 버튼을 누르면 네이버앱 인앱 브라우저로 페이지가 열립니다.</p>
+
+  <button type="button" class="btn-main" id="mainBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6"></path><path d="M20 4l-8.5 8.5"></path><path d="M18.5 14.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7.5a2 2 0 0 1 2-2h3.5"></path></svg>
+    네이버앱으로 열기
+  </button>
+
+  <p class="hint" id="hint">버튼이 동작하지 않으면 <a id="rawLink" href="#" rel="noopener">원본 웹페이지로 열기</a></p>
+
+  <div class="panel" id="iosPanel" hidden>
+    <p>네이버앱이 설치되어 있지 않거나 자동 실행이 차단되었습니다. 아래에서 선택해 주세요.</p>
+    <a class="btn-sub primary" id="iosRaw" href="#" rel="noopener">원본 페이지로 열기</a>
+    <a class="btn-sub" href="https://apps.apple.com/kr/app/id393499958" target="_blank" rel="noopener">App Store에서 네이버앱 설치</a>
+  </div>
+
+  <div class="panel" id="pcPanel" hidden>
+    <p>PC에서는 네이버앱을 열 수 없습니다. 아래 버튼으로 웹페이지를 바로 열어 주세요.</p>
+    <a class="btn-sub primary" id="pcRaw" href="#" rel="noopener">웹페이지 바로 열기</a>
+  </div>
+
+  <p class="warn" id="warn" hidden></p>
+
+  <p class="dest">이동할 주소<strong id="dest"></strong></p>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  var DEFAULT_URL = "https://www.korea-edu.net/home/curriculum/info.php?item=449";
+
+  var ua = navigator.userAgent || "";
+  var isAndroid = /Android/i.test(ua);
+  var isIOS = /iPhone|iPad|iPod/i.test(ua) ||
+              (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+  /* ---- 1. 대상 URL 결정 (?u= 또는 ?url=, http/https만 허용) ---- */
+  var target = DEFAULT_URL;
+  var invalid = false;
+  var raw = null;
+  try {
+    var qs = new URLSearchParams(window.location.search);
+    raw = qs.get("u");
+    if (raw === null) raw = qs.get("url");
+  } catch (e) { raw = null; }
+
+  if (raw !== null && String(raw).trim() !== "") {
+    var candidate = String(raw).trim();
+    if (/^https?:\/\/[^\s"'<>]+$/i.test(candidate)) {
+      target = candidate;
+    } else {
+      invalid = true;
+    }
+  }
+
+  var warnBox = document.getElementById("warn");
+  if (invalid) {
+    warnBox.textContent = "주소 형식이 올바르지 않아(http/https만 허용) 기본 페이지로 연결합니다.";
+    warnBox.hidden = false;
+  }
+
+  /* ---- 2. 요소 참조 & 화면 설정 ---- */
+  var mainBtn = document.getElementById("mainBtn");
+  var rawLink = document.getElementById("rawLink");
+  var iosRaw = document.getElementById("iosRaw");
+  var pcRaw = document.getElementById("pcRaw");
+  var iosPanel = document.getElementById("iosPanel");
+  var pcPanel = document.getElementById("pcPanel");
+  var destEl = document.getElementById("dest");
+  var leadEl = document.getElementById("lead");
+
+  rawLink.href = target;
+  iosRaw.href = target;
+  pcRaw.href = target;
+  destEl.textContent = target;
+
+  /* ---- 3. 딥링크 생성 ---- */
+  var encoded = encodeURIComponent(target);
+
+  var androidIntent =
+    "intent://inappbrowser?url=" + encoded + "&target=new&version=6" +
+    "#Intent;scheme=naversearchapp;" +
+    "action=android.intent.action.VIEW;" +
+    "category=android.intent.category.BROWSABLE;" +
+    "package=com.nhn.android.search;" +
+    "S.browser_fallback_url=" + encoded + ";end";
+
+  var iosScheme = "naversearchapp://inappbrowser?url=" + encoded + "&target=new&version=6";
+
+  var leftPage = false;
+  function markLeft() { leftPage = true; }
+  document.addEventListener("visibilitychange", function () {
+    if (document.hidden) markLeft();
+  });
+  window.addEventListener("pagehide", markLeft);
+  window.addEventListener("blur", markLeft);
+
+  /* ---- 4. 실행 ---- */
+  function openNaver() {
+    if (isAndroid) {
+      try { window.location.href = androidIntent; } catch (e) {}
+    } else if (isIOS) {
+      try { window.location.href = iosScheme; } catch (e) {}
+      setTimeout(showIosFallback, 1800);
+    }
+  }
+
+  function showIosFallback() {
+    if (leftPage || document.hidden) return;
+    iosPanel.hidden = false;
+    mainBtn.textContent = "네이버앱으로 다시 시도";
+    leadEl.textContent = "앱이 자동으로 열리지 않았습니다.";
+  }
+
+  mainBtn.addEventListener("click", function (e) {
+    e.preventDefault();
+    if (isIOS) { openNaver(); return; }
+    if (isAndroid) { openNaver(); return; }
+    // PC·기타: 웹페이지로 이동
+    window.location.href = target;
+  });
+
+  /* ---- 5. 환경별 초기 화면 ---- */
+  if (isAndroid) {
+    setTimeout(openNaver, 150);            // 자동 실행 시도
+    setTimeout(function () {               // 카톡 인앱에서 자동 이동이 막힌 경우 안내
+      if (leftPage || document.hidden) return;
+      leadEl.textContent = "버튼을 눌러 네이버앱으로 이동해 주세요.";
+    }, 1600);
+  } else if (isIOS) {
+    setTimeout(openNaver, 150);            // 자동 실행 시도 → 1.8초 뒤 미설치 안내
+  } else {
+    document.body.classList.add("is-pc");
+    pcPanel.hidden = false;
+    leadEl.textContent = "이 페이지는 휴대폰에서 네이버앱으로 페이지를 여는 중계 페이지입니다.";
+  }
+})();
+</script>
+</body>
+</html>
