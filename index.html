@@ -407,10 +407,12 @@ function render(payload, cachedAt){
     $("parkActions").classList.add("hidden");
   }
 
-  // 설정 (V50 현재값 스냅숏 위에 원격에서 아직 적용 대기 중인 변경값만 덮어씁니다)
+  // 설정 (미적용 대기 중인 원격 변경분 version > state.settingsVersion 일 때만 덮어씁니다)
   const version = Number(settingsNode.settingsVersion);
+  const appliedVersion = Number(state.settingsVersion);
   $("settingsVersionChip").textContent = isFinite(version) && version>=0 ? "v"+version : "v—";
-  const pending = (settingsNode.values && Object.keys(settingsNode.values).length) ? settingsNode.values : null;
+  const hasPending = isFinite(version) && version >= 0 && (!isFinite(appliedVersion) || version > appliedVersion);
+  const pending = (hasPending && settingsNode.values && Object.keys(settingsNode.values).length) ? settingsNode.values : null;
   baselineSettings = Object.assign({}, state.settings || {}, pending || {});
   buildSettings(baselineSettings);
 
