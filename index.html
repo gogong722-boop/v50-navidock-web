@@ -173,6 +173,7 @@
     </div>
     <p class="note">저장한 설정은 <b>V50가 다음에 충전을 꽂을 때</b> 적용됩니다(주차 중에는 비행기 모드라 받을 수 없습니다).
       v1.2.0부터는 연결 직후 <b>내비 앱을 띄우기 전에</b> 먼저 받아 반영하므로, 바꾼 음량·내비 앱이 그 연결부터 바로 쓰입니다.
+      v1.2.1부터는 그 대기가 <b>최대 1.0초</b>로 짧아지고, 데이터가 잡히는 순간 설정을 미리 받아 옵니다.
       무선 스위치류는 다음 해제부터 반영됩니다.</p>
   </section>
 
@@ -214,6 +215,7 @@ const FIELDS = [
   {k:"automationEnabled", t:"자동화 기능 켜기", s:"메인 스위치와 둘 다 켜야 동작", type:"bool"},
   {k:"navApp", t:"실행할 내비 앱", type:"select"},
   {k:"safeDrive", t:"안전운전 모드로 바로 켜기", s:"티맵은 지원하지 않습니다", type:"bool"},
+  {k:"tmapCloseAdOn", t:"티맵 시작 팝업/광고 자동 닫기", s:"티맵 실행 직후 7.5초 · '닫기'·'오늘 그만 보기' 문구만 클릭", type:"bool"},
   {k:"navVolume", t:"내비 음량", s:"0 = 제어 안 함", type:"range", min:0, max:15, step:1, unit:"단계"},
   {k:"shutdownLevel", t:"전원 끄기 기준 배터리", s:"0 = 끄지 않음", type:"range", min:0, max:95, step:5, unit:"% 이하"},
   {k:"waitSeconds", t:"충전 해제 대기", s:"설정한 시간 뒤 비행기 모드", type:"range", min:5, max:300, step:5, unit:"초"},
@@ -240,12 +242,12 @@ const DEMO_DATA = {
     battery:63, temp:31.4, plugged:false, mode:"절전 대기", limit:40,
     last:"충전 해제 · 배터리 63% · 절전 대기",
     gps:{lat:37.56650,lng:126.97800,acc:12,at:"12-15 07:38"},
-    app:"1.2.0", device:"LG V50",
+    app:"1.2.1", device:"LG V50",
     settings:{masterEnabled:true,automationEnabled:true,navApp:"com.nhn.android.nmap",safeDrive:true,
       navVolume:10,shutdownLevel:40,waitSeconds:5,closeApps:true,controlWireless:true,wirelessOffOnConnect:false,
       tempDriveOn:true,tempDriveLimit:55,tempDriveShutdown:false,tempIdleOn:true,tempIdleLimit:55,
       tempGuardAlwaysOn:true,chargeDropWarn:true,
-      tempDimOn:true,tempDimPercent:60,tempVolUpOn:true,tempVolLevel:13,touchLockOn:true}
+      tempDimOn:true,tempDimPercent:60,tempVolUpOn:true,tempVolLevel:13,touchLockOn:true,tmapCloseAdOn:true}
   },
   settings:{settingsVersion:3, source:"web", serverTs:1765790000000},
   events:{
