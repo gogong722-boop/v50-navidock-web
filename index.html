@@ -407,11 +407,11 @@ function render(payload, cachedAt){
     $("parkActions").classList.add("hidden");
   }
 
-  // 설정 (원격에서 저장한 값이 있으면 그것을, 없으면 V50 현재값 스냅숏을 보여 줍니다)
+  // 설정 (V50 현재값 스냅숏 위에 원격에서 아직 적용 대기 중인 변경값만 덮어씁니다)
   const version = Number(settingsNode.settingsVersion);
   $("settingsVersionChip").textContent = isFinite(version) && version>=0 ? "v"+version : "v—";
   const pending = (settingsNode.values && Object.keys(settingsNode.values).length) ? settingsNode.values : null;
-  baselineSettings = pending || state.settings || {};
+  baselineSettings = Object.assign({}, state.settings || {}, pending || {});
   buildSettings(baselineSettings);
 
   // 이력
@@ -498,9 +498,14 @@ async function saveSettings(){
   if(DEMO){ toast("미리보기(데모) 모드에서는 저장하지 않습니다"); return; }
   const {db,key}=cfg();
   if(!db||!key){ toast("먼저 DB 주소와 비밀키를 넣어 주세요"); return; }
-  const values = changedSettings();
-  if (!Object.keys(values).length){ toast("바꾼 항목이 없습니다"); return; }
+  const delta = changedSettings();
+  if (!Object.keys(delta).length){ toast("바꾼 항목이 없습니다"); return; }
   const prev = Number(cache?.payload?.settings?.settingsVersion);
+  const applied = Number(cache?.payload?.state?.settingsVersion);
+  const existingPending = (isFinite(prev) && prev >= 0 && (!isFinite(applied) || prev > applied) && cache?.payload?.settings?.values)
+    ? cache.payload.settings.values
+    : {};
+  const values = Object.assign({}, existingPending, delta);
   const version = (isFinite(prev)&&prev>=0? prev : 0) + 1;
   const body = {values, settingsVersion: version, source:"web", serverTs:{".sv":"timestamp"}};
   const btn=$("saveSettings"); btn.disabled=true; btn.textContent="저장 중...";
