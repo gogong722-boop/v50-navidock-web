@@ -40,11 +40,10 @@
     box-shadow:0 18px 40px -24px rgba(9,45,26,.28),0 2px 6px rgba(9,45,26,.04);
   }
   .mark{
-    width:56px;height:56px;margin:0 auto 16px;border-radius:16px;
-    background:var(--green-soft);
+    width:58px;height:58px;margin:0 auto 14px;
     display:flex;align-items:center;justify-content:center;
   }
-  .mark svg{width:28px;height:28px;display:block}
+  .mark svg{width:58px;height:58px;display:block;filter:drop-shadow(0 8px 16px rgba(3,199,90,.28))}
   h1{margin:0 0 8px;font-size:21px;line-height:1.35;font-weight:800;letter-spacing:-.02em}
   .lead{margin:0 0 22px;font-size:14.5px;color:var(--sub);word-break:keep-all}
   .btn-main{
@@ -76,9 +75,9 @@
   .btn-sub.primary{background:var(--green);border-color:var(--green);color:#fff}
   .dest{
     margin:20px 0 0;padding-top:16px;border-top:1px solid var(--line);
-    font-size:12px;color:#8b9c93;word-break:break-all;
+    font-size:11.5px;color:#8b9c93;
   }
-  .dest strong{display:block;margin-top:4px;font-size:12.5px;font-weight:600;color:#6b7d74}
+  .dest strong{display:block;margin-top:4px;font-size:12px;font-weight:600;color:#6b7d74;word-break:break-all;line-height:1.45}
   .warn{
     margin:14px 0 0;padding:11px 13px;border-radius:11px;
     background:#fff5e8;border:1px solid #ffe2bd;color:#8a5a12;
@@ -93,9 +92,11 @@
 <body>
 <main class="card">
   <div class="mark" aria-hidden="true">
-    <svg viewBox="0 0 24 24" fill="none" stroke="#03c75a" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-      <rect x="6.5" y="2.5" width="11" height="19" rx="3"></rect>
-      <path d="M10.5 18.5h3"></path>
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="2" y="2" width="44" height="44" rx="13" fill="#03c75a"></rect>
+      <path d="M25 16h7v7" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
+      <path d="M32 16l-9.5 9.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round"></path>
+      <path d="M24.5 23.5h-5A2.5 2.5 0 0 0 17 26v5a2.5 2.5 0 0 0 2.5 2.5h5A2.5 2.5 0 0 0 27 31v-4.5" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"></path>
     </svg>
   </div>
   <h1>네이버앱으로 열기</h1>
