@@ -15,3 +15,9 @@ LG V50 NaviDock 앱의 원격 대시보드 한 장짜리 페이지입니다.
 - 기본 링크: https://gogong722-boop.github.io/v50-navidock-web/naver.html
 - 임의 주소: `https://gogong722-boop.github.io/v50-navidock-web/naver.html?u=` + `encodeURIComponent(주소)` (`?url=`도 동일, `http://`·`https://`만 허용)
 - 카카오톡 미리보기 이미지: `naver-og.png` (1200×630)
+
+## OTA (v1.3.0부터)
+
+- 버전 정보: https://gogong722-boop.github.io/v50-navidock-web/ota/version.json
+- APK: `ota/CarAutoNavigator-<버전>-debug.apk` (version.json 의 `apk`·`sha256`·`size` 와 일치해야 앱이 설치 대기에 올립니다)
+- 새 버전을 낼 때: APK를 `ota/`에 올리고 `ota/version.json` 의 versionCode·versionName·sha256·size 를 고친 뒤 커밋·푸시합니다.
