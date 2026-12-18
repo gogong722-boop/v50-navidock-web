@@ -2,8 +2,8 @@
   "versionCode": 24,
   "versionName": "1.3.0",
   "apk": "ota/CarAutoNavigator-1.3.0-debug.apk",
-  "sha256": "1d8744e40a1db625472e1da4cb1b7d60a0a49de38ac02d7cc87d53c027d85ad3",
-  "size": 3195552,
+  "sha256": "810bbfc6108f1a45ed315e1b2e7c98a262f4637515db3ba1532ee9a8f86d3a0f",
+  "size": 3196144,
   "notes": "알약형 배너(주간/야간) · 네트워크 대기 카운트다운 · 매크로 전 구간 안내 · 원격 OTA",
   "publishedAt": "2026-12-18"
 }
