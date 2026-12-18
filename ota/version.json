@@ -1,9 +1,9 @@
 {
-  "versionCode": 25,
-  "versionName": "1.3.1",
-  "apk": "ota/CarAutoNavigator-1.3.1-debug.apk",
-  "sha256": "bb2010abf938309c3fc0b3f2c61e87543a3cf5377fa6dd267ebcfa081f88655a",
-  "size": 2819476,
-  "notes": "내비 화면 자동 복귀(지도 앱 워치독) · 알약 배너 시스템 다크모드 연동",
+  "versionCode": 26,
+  "versionName": "1.3.2",
+  "apk": "ota/CarAutoNavigator-1.3.2-debug.apk",
+  "sha256": "412353a365fcb58b857ca280de729e406e5bf084b0d4446de27c3d02c0c7b2cc",
+  "size": 2823672,
+  "notes": "오류·경고·내비 복귀 이벤트 즉시 동기화",
   "publishedAt": "2026-12-18"
 }
