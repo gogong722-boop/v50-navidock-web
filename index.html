@@ -216,6 +216,7 @@ const FIELDS = [
   {k:"navApp", t:"실행할 내비 앱", type:"select"},
   {k:"safeDrive", t:"안전운전 모드로 바로 켜기", s:"티맵은 지원하지 않습니다", type:"bool"},
   {k:"tmapCloseAdOn", t:"티맵 시작 팝업/광고 자동 닫기", s:"티맵 실행 직후 7.5초 · '닫기'·'오늘 그만 보기' 문구만 클릭", type:"bool"},
+  {k:"navReturnSec", t:"내비 화면 자동 복귀", s:"지도 앱이 아닌 화면이 선택한 시간 유지되면 다시 띄움 · 충전 중 내비 실행 후에만", type:"choice", opts:[{v:0,t:"사용 안 함"},{v:5,t:"5초"},{v:10,t:"10초"},{v:15,t:"15초"}]},
   {k:"navVolume", t:"내비 음량", s:"0 = 제어 안 함", type:"range", min:0, max:15, step:1, unit:"단계"},
   {k:"shutdownLevel", t:"전원 끄기 기준 배터리", s:"0 = 끄지 않음", type:"range", min:0, max:95, step:5, unit:"% 이하"},
   {k:"waitSeconds", t:"충전 해제 대기", s:"설정한 시간 뒤 비행기 모드", type:"range", min:5, max:300, step:5, unit:"초"},
@@ -247,7 +248,7 @@ const DEMO_DATA = {
       navVolume:10,shutdownLevel:40,waitSeconds:5,closeApps:true,controlWireless:true,wirelessOffOnConnect:false,
       tempDriveOn:true,tempDriveLimit:55,tempDriveShutdown:false,tempIdleOn:true,tempIdleLimit:55,
       tempGuardAlwaysOn:true,chargeDropWarn:true,
-      tempDimOn:true,tempDimPercent:60,tempVolUpOn:true,tempVolLevel:13,touchLockOn:true,tmapCloseAdOn:true}
+      tempDimOn:true,tempDimPercent:60,tempVolUpOn:true,tempVolLevel:13,touchLockOn:true,tmapCloseAdOn:true,navReturnSec:5}
   },
   settings:{settingsVersion:3, source:"web", serverTs:1765790000000},
   events:{
@@ -326,6 +327,14 @@ function buildSettings(values){
       }
       sel.addEventListener("change", syncNavDependentRows);
       ui.appendChild(sel);
+    } else if(f.type==="choice"){
+      const sel=document.createElement("select");
+      sel.dataset.k=f.k; sel.style.minWidth="132px";
+      for(const o of f.opts){
+        const op=document.createElement("option"); op.value=String(o.v); op.textContent=o.t;
+        if(Number(val)===o.v) op.selected=true; sel.appendChild(op);
+      }
+      ui.appendChild(sel);
     } else {
       const r=document.createElement("input");
       r.type="range"; r.className="range"; r.dataset.k=f.k;
@@ -382,6 +391,7 @@ function collectSettings(){
     const el = $("settingsBody").querySelector(`[data-k="${f.k}"]`);
     if(!el) continue;
     if(f.type==="bool") values[f.k]=el.checked;
+    else if(f.type==="choice") values[f.k]=Number(el.value);
     else if(f.type==="select") values[f.k]=el.value;
     else values[f.k]=Number(el.value);
   }
